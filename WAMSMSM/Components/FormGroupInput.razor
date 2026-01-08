@@ -1,0 +1,37 @@
+﻿@using Microsoft.AspNetCore.Components.Forms
+@using System.Linq.Expressions
+@using System.Reflection
+
+<div class="form-group">
+    <label>@Label</label>
+    <InputText class="form-control" Value="@CurrentValue" ValueChanged="@OnValueChanged" ValueExpression="@For" />
+    <ValidationMessage For="For" />
+</div>
+
+
+@code
+{
+    [CascadingParameter] private EditContext EditContext { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public Expression<Func<string?>> For { get; set; } = default!;
+
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    private string? CurrentValue
+    {
+        get => For.Compile().Invoke();
+    }
+
+
+    private void OnValueChanged(string? value)
+    {
+        var member = (MemberExpression)For.Body;
+        var target = Expression.Lambda(member.Expression!).Compile().DynamicInvoke();
+        var property = (PropertyInfo)member.Member;
+
+        property.SetValue(target, value);
+        EditContext.NotifyFieldChanged(FieldIdentifier.Create(For));
+    }
+}

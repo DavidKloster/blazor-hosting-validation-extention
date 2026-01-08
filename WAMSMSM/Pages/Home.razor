@@ -1,0 +1,21 @@
+﻿@page "/"
+@using SharedKernel
+@using WAMSMSM.Components
+
+<EditForm Model=@ValueModel>
+	
+    <FormGroupInput For="() => ValueModel.Name" Label="Name"/>
+    <div>
+        <button @onclick="clicked">Change text Test</button>
+    </div>
+</EditForm>
+
+
+@code{
+	private ValueModel ValueModel { get; set; } = new ValueModel(){ Name = "Default Name" };
+
+    void clicked()
+    {
+        ValueModel.Name = "Clicked Name";
+    }
+}
