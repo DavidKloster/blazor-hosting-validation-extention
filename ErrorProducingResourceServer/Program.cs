@@ -15,6 +15,22 @@ builder.Services.AddExceptionHandler<ExceptionHandlingMiddleware>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddProblemDetails();
 
+// Add CORS policy for Blazor WASM
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowBlazorWasm", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:5000",
+                "http://localhost:5079",
+                "http://wamsmsm",
+                "http://wamsmsm:80"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 // Register problem details with custom error types
 builder.AddProblemDetails(registry =>
 {
@@ -42,7 +58,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 
-app.UseHttpsRedirection();
+// Enable CORS before HTTPS redirection to handle preflight requests
+app.UseCors("AllowBlazorWasm");
+
+// Only use HTTPS redirection in production or when explicitly configured
+if (!app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("UseHttpsRedirection"))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
 

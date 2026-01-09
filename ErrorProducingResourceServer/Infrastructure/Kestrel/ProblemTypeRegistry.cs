@@ -11,6 +11,16 @@ public sealed class ProblemTypeRegistry
         RegisterDefaults();
     }
 
+    /// <summary>
+    /// Registers a new problem type descriptor with the specified code, title, status code, and optional description.
+    /// </summary>
+    /// <remarks>If a problem type with the specified code already exists, this method does not overwrite the
+    /// existing descriptor.</remarks>
+    /// <param name="code">The unique code that identifies the problem type. Cannot be null or empty.</param>
+    /// <param name="title">The short, human-readable title for the problem type. Cannot be null or empty.</param>
+    /// <param name="statusCode">The HTTP status code associated with the problem type.</param>
+    /// <param name="description">An optional detailed description of the problem type. May be null.</param>
+    /// <returns>The current <see cref="ProblemTypeRegistry"/> instance, enabling method chaining.</returns>
     public ProblemTypeRegistry Register(string code, string title, int statusCode, string? description = null)
     {
         var descriptor = new ProblemTypeDescriptor(code, title, statusCode, description);

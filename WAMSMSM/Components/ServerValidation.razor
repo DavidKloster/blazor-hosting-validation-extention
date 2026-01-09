@@ -1,0 +1,64 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using WAMSMSM.Models
+@implements IDisposable
+
+@code {
+    private ValidationMessageStore? _validationMessageStore;
+
+    [CascadingParameter]
+    private EditContext? EditContext { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (EditContext == null)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(ServerValidation)} requires a cascading parameter " +
+                $"of type {nameof(EditContext)}. For example, you can use {nameof(ServerValidation)} " +
+                $"inside an {nameof(EditForm)}.");
+        }
+
+        _validationMessageStore = new ValidationMessageStore(EditContext);
+    }
+
+    public void DisplayErrors(ProblemDetails? problemDetails)
+    {
+        if (EditContext == null || _validationMessageStore == null)
+            return;
+
+        _validationMessageStore.Clear();
+
+        if (problemDetails?.Errors != null)
+        {
+            foreach (var error in problemDetails.Errors)
+            {
+                // Convert JSON pointer format back to property name (e.g., "/name" -> "Name")
+                var propertyName = error.Key.TrimStart('/');
+                if (!string.IsNullOrEmpty(propertyName))
+                {
+                    propertyName = char.ToUpper(propertyName[0]) + propertyName.Substring(1);
+                }
+
+                var fieldIdentifier = new FieldIdentifier(EditContext.Model, propertyName);
+                
+                foreach (var errorMessage in error.Value)
+                {
+                    _validationMessageStore.Add(fieldIdentifier, errorMessage);
+                }
+            }
+        }
+
+        EditContext.NotifyValidationStateChanged();
+    }
+
+    public void ClearErrors()
+    {
+        _validationMessageStore?.Clear();
+        EditContext?.NotifyValidationStateChanged();
+    }
+
+    public void Dispose()
+    {
+        _validationMessageStore?.Clear();
+    }
+}

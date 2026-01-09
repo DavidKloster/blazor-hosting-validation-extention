@@ -3,12 +3,20 @@
   <PropertyGroup Label="Globals">
     <ProjectVersion>2.1</ProjectVersion>
     <DockerTargetOS>Linux</DockerTargetOS>
+    <ProjectGuid>81dded9d-158b-e303-5f62-77a2896d2a5a</ProjectGuid>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="CORS-TROUBLESHOOTING.md" />
     <None Include="docker-compose.override.yml">
       <DependentUpon>docker-compose.yml</DependentUpon>
     </None>
+    <None Include="docker-compose.prod.yml" />
     <None Include="docker-compose.yml" />
     <None Include=".dockerignore" />
+    <None Include="DOCKER-README.md" />
+    <None Include="start-docker.bat" />
+    <None Include="start-docker.sh" />
+    <None Include="start-local-dev.bat" />
+    <None Include="start-local-dev.sh" />
   </ItemGroup>
 </Project>

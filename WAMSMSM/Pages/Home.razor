@@ -1,21 +1,96 @@
 ﻿@page "/"
 @using SharedKernel
 @using WAMSMSM.Components
+@using WAMSMSM.Services
+@inject ValueModelService ValueModelService
 
-<EditForm Model=@ValueModel>
+<h3>Value Model Form</h3>
+
+<EditForm Model="@ValueModel" OnValidSubmit="HandleValidSubmit">
+    <ServerValidation @ref="serverValidation" />
 	
     <FormGroupInput For="() => ValueModel.Name" Label="Name"/>
-    <div>
-        <button @onclick="clicked">Change text Test</button>
+    
+    <div class="form-group">
+        <label>Age</label>
+        <InputNumber class="form-control" @bind-Value="ValueModel.Age" />
+        <ValidationMessage For="() => ValueModel.Age" />
     </div>
+    
+    <div class="form-group">
+        <label>Balance</label>
+        <InputNumber class="form-control" @bind-Value="ValueModel.Balance" />
+        <ValidationMessage For="() => ValueModel.Balance" />
+    </div>
+    
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+            @if (isSubmitting)
+            {
+                <span>Submitting...</span>
+            }
+            else
+            {
+                <span>Submit</span>
+            }
+        </button>
+        <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button>
+    </div>
+
+    <ValidationSummary />
 </EditForm>
 
+@if (!string.IsNullOrEmpty(submitMessage))
+{
+    <div class="alert @(submitSuccess ? "alert-success" : "alert-danger") mt-3">
+        @submitMessage
+    </div>
+}
 
-@code{
-	private ValueModel ValueModel { get; set; } = new ValueModel(){ Name = "Default Name" };
+@code {
+    private ValueModel ValueModel { get; set; } = new ValueModel() { Name = "Default Name" };
+    private ServerValidation? serverValidation;
+    private string submitMessage = string.Empty;
+    private bool submitSuccess = false;
+    private bool isSubmitting = false;
 
-    void clicked()
+    private async Task HandleValidSubmit()
     {
-        ValueModel.Name = "Clicked Name";
+        isSubmitting = true;
+        submitMessage = string.Empty;
+        serverValidation?.ClearErrors();
+
+        try
+        {
+            var (success, problemDetails) = await ValueModelService.SubmitValueModelAsync(ValueModel);
+
+            if (success)
+            {
+                submitMessage = $"Form submitted successfully! Name: {ValueModel.Name}, Age: {ValueModel.Age}, Balance: {ValueModel.Balance}";
+                submitSuccess = true;
+            }
+            else
+            {
+                serverValidation?.DisplayErrors(problemDetails);
+                submitMessage = problemDetails?.Detail ?? "Validation failed. Please correct the errors and try again.";
+                submitSuccess = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            submitMessage = $"An error occurred: {ex.Message}";
+            submitSuccess = false;
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        ValueModel = new ValueModel() { Name = "Default Name", Age = 0, Balance = 0 };
+        submitMessage = string.Empty;
+        serverValidation?.ClearErrors();
     }
 }

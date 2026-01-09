@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
   <Project Path="ErrorProducingResourceServer/ErrorProducingResourceServer.csproj" />
   <Project Path="SharedKernel/SharedKernel.csproj" Id="6e399636-8798-48d1-a81d-f2f08289e704" />
   <Project Path="WAMSMSM/WAMSMSM.csproj" Id="680bd1d7-99b7-4247-bac9-0a7f4cca3db7" />

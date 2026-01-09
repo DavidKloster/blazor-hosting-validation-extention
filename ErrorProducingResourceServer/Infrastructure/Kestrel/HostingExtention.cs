@@ -18,6 +18,16 @@ public static class HostingExtention
         return builder;
     }
 
+    /// <summary>
+    /// Adds problem details support and exception handling middleware to the specified web application builder.
+    /// </summary>
+    /// <remarks>This method registers services required for standardized problem details responses and
+    /// exception handling in the application. It should be called during application startup before building the
+    /// application.</remarks>
+    /// <param name="builder">The web application builder to configure with problem details and exception handling services.</param>
+    /// <param name="configure">An optional delegate to configure the problem type registry. If null, the default registry configuration is
+    /// used.</param>
+    /// <returns>The same <see cref="WebApplicationBuilder"/> instance so that additional configuration calls can be chained.</returns>
     public static WebApplicationBuilder AddProblemDetails(
     this WebApplicationBuilder builder,
     Action<ProblemTypeRegistry>? configure = null)

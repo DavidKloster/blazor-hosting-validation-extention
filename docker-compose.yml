@@ -1,0 +1,14 @@
+services:
+  errorproducingresourceserver:
+    image: ${DOCKER_REGISTRY-}errorproducingresourceserver
+    build:
+      context: .
+      dockerfile: ErrorProducingResourceServer/Dockerfile
+
+  wamsmsm:
+    image: ${DOCKER_REGISTRY-}wamsmsm
+    build:
+      context: .
+      dockerfile: WAMSMSM/Dockerfile
+    depends_on:
+      - errorproducingresourceserver
